@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# مسار الصوت فقط: نص → تعليق صوتي + ترجمة.
+#
+# الاستخدام:
+#   bash Workflows/03_voiceover_only.sh script.txt ar
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SCRIPT="${1:-output/voice_script.txt}"
+LANG="${2:-ar}"
+
+mkdir -p output
+bash Audio/tts_local.sh "$SCRIPT" output/voice_raw.wav
+bash Audio/enhance_audio.sh output/voice_raw.wav output/voice.wav
+python Audio/transcribe.py output/voice.wav --lang "$LANG" --model small
+
+echo "✅ الصوت: output/voice.wav | الترجمة: output/voice.srt"

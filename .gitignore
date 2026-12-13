@@ -1,0 +1,41 @@
+# أسرار ومفاتيح — لا تُرفع أبداً
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+tokens.txt
+
+# مخرجات وملفات كبيرة
+output/
+outputs/
+temp/
+tmp/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.srt
+*.ass
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# بايثون
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# نماذج ذكاء اصطناعي (كبيرة جداً)
+models/
+*.ckpt
+*.safetensors
+*.onnx
+
+# نظام
+.DS_Store
+Thumbs.db
