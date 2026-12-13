@@ -13,15 +13,23 @@ check() {
 echo "== أدوات النظام =="
 check ffmpeg   "ثبّت FFmpeg وأضفه إلى PATH"
 check ffprobe  "يأتي مع FFmpeg"
-check python   "ثبّت Python 3.10+"
+if command -v python3 >/dev/null 2>&1; then ok "python3"; else check python "ثبّت Python 3.10+"; fi
 check git      "ثبّت Git"
 check magick   "ثبّت ImageMagick (أو convert)"
 check ollama   "نزّل Ollama من ollama.com"
 
 echo "== حزم بايثون =="
-for pkg in faster_whisper rembg moviepy PIL; do
-  if python -c "import $pkg" >/dev/null 2>&1; then ok "$pkg"; else miss "$pkg" "pip install ${pkg//_/-}"; fi
-done
+PY=python3
+command -v python3 >/dev/null 2>&1 || { PY=python; command -v python >/dev/null 2>&1 || PY=""; }
+
+if [[ -n "$PY" ]]; then
+  for pair in "faster_whisper:faster-whisper" "rembg:rembg" "moviepy:moviepy" "PIL:pillow"; do
+    pkg="${pair%%:*}"; pipname="${pair##*:}"
+    if "$PY" -c "import $pkg" >/dev/null 2>&1; then ok "$pkg"; else miss "$pkg" "pip install $pipname"; fi
+  done
+else
+  miss "حزم بايثون" "ثبّت Python أولاً"
+fi
 
 echo "== Piper =="
 if command -v piper >/dev/null 2>&1; then ok "piper"; else miss "piper" "pip install piper-tts"; fi

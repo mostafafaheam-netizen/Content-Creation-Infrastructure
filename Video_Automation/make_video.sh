@@ -22,9 +22,19 @@ command -v ffmpeg >/dev/null 2>&1 || { echo "FFmpeg غير مثبت" >&2; exit 1
 [[ -d "$IMAGES_DIR" ]] || { echo "مجلد الصور غير موجود: $IMAGES_DIR" >&2; exit 1; }
 [[ -f "$AUDIO" ]] || { echo "ملف الصوت غير موجود: $AUDIO" >&2; exit 1; }
 
+command -v ffprobe >/dev/null 2>&1 || { echo "ffprobe غير مثبت (يأتي مع FFmpeg)" >&2; exit 1; }
+
 DURATION=$(ffprobe -v error -show_entries format=duration \
   -of default=noprint_wrappers=1:nokey=1 "$AUDIO")
-COUNT=$(find "$IMAGES_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.jpeg' \) | wc -l)
+
+# 1) جمع الصور في مصفوفة (مرتبة) — يدعم المسافات والمسارات المطلقة
+FILES=()
+while IFS= read -r f; do
+  FILES+=("$f")
+done < <(find "$IMAGES_DIR" -maxdepth 1 -type f \
+  \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | sort)
+
+COUNT=${#FILES[@]}
 [[ "$COUNT" -gt 0 ]] || { echo "لا توجد صور في $IMAGES_DIR" >&2; exit 1; }
 
 # مدة كل صورة = المدة الكلية ÷ عدد الصور
@@ -33,15 +43,18 @@ echo "الصور: $COUNT | الصوت: ${DURATION}s | مدة الصورة: ${PER
 
 mkdir -p "$(dirname "$OUT")" output/tmp
 
-# 1) قائمة الصور (مرتبة)
+# 2) ملف قائمة الصور لـ FFmpeg (مسار مطلق لكل صورة)
+abs_path() {
+  ( cd "$(dirname "$1")" && printf '%s/%s\n' "$(pwd)" "$(basename "$1")" )
+}
+
 LIST="output/tmp/images.txt"
 : > "$LIST"
-find "$IMAGES_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.jpeg' \) \
-  | sort | while read -r f; do
-      echo "file '$PWD/$f'" >> "$LIST"
-      echo "duration $PER" >> "$LIST"
-    done
-echo "file '$PWD/$(find "$IMAGES_DIR" -maxdepth 1 -type f -iname '*.jpg' -o -iname '*.png' -o -iname '*.jpeg' | sort | tail -n 1)'" >> "$LIST"
+for f in "${FILES[@]}"; do
+  printf "file '%s'\nduration %s\n" "$(abs_path "$f")" "$PER" >> "$LIST"
+done
+# آخر صورة تُكرَّر مرة أخيرة بلا مدة (شرط concat demuxer)
+printf "file '%s'\n" "$(abs_path "${FILES[$((COUNT - 1))]}")" >> "$LIST"
 
 BASE="output/tmp/base.mp4"
 ffmpeg -hide_banner -loglevel error -y \
@@ -49,12 +62,23 @@ ffmpeg -hide_banner -loglevel error -y \
   -vf "scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},format=yuv420p" \
   -c:v libx264 -preset medium -crf "$CRF" "$BASE"
 
-# 2) دمج الصوت + الترجمة إن وُجدت
+# 3) دمج الصوت + الترجمة إن وُجدت
 if [[ -n "$SUBS" && -f "$SUBS" ]]; then
   ESC=$(printf '%s' "$SUBS" | sed "s/'/\\\\'/g")
+  # خط عربي محلي إن وُجد — يمنع ظهور مربعات فارغة بدل الحروف
+  FONTS_DIR="${SUBS_FONTS_DIR:-assets/fonts}"
+  [[ -d "$FONTS_DIR" ]] && FONTS_DIR=$(abs_path "$FONTS_DIR")
+  if [[ -d "$FONTS_DIR" ]]; then
+    FESC=$(printf '%s' "$FONTS_DIR" | sed "s/'/\\\\'/g")
+    STYLE="FontName=Noto Naskh Arabic,FontSize=22,Outline=2,MarginV=40"
+    SUBFILTER="subtitles='${ESC}':fontsdir='${FESC}':force_style='${STYLE}'"
+  else
+    echo "⚠ مجلد الخطوط غير موجود ($FONTS_DIR) — قد لا تظهر الحروف العربية." >&2
+    SUBFILTER="subtitles='${ESC}':force_style='FontSize=22,Outline=2,MarginV=40'"
+  fi
   ffmpeg -hide_banner -loglevel error -y \
     -i "$BASE" -i "$AUDIO" \
-    -vf "subtitles='${ESC}':force_style='FontSize=22,Outline=2,MarginV=40'" \
+    -vf "$SUBFILTER" \
     -c:v libx264 -preset medium -crf "$CRF" -c:a aac -b:a 192k \
     -ar 48000 -shortest -movflags +faststart "$OUT"
 else

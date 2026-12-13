@@ -16,7 +16,7 @@
 تحقق: `ffmpeg -version`
 
 ### Python 3.10+
-تحقق: `python --version`
+تحقق: `python3 --version` (على ويندوز قد يكون `python --version`)
 
 ### الصوت والترجمة
 ```bash
@@ -62,7 +62,7 @@ bash scripts/check_env.sh
 bash Audio/tts_local.sh script.txt voice.wav
 
 # 2) أخرج الترجمة من الصوت
-python Audio/transcribe.py voice.wav --lang ar
+python3 Audio/transcribe.py voice.wav --lang ar
 
 # 3) حوّل الصور إلى فيديو مع الصوت والترجمة
 bash Video_Automation/make_video.sh images/ voice.wav subtitles.srt out.mp4

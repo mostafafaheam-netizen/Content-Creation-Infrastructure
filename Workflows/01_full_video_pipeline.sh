@@ -10,10 +10,15 @@ TOPIC="${1:-موضوع تجريبي}"
 SCENES="${2:-6}"
 SECONDS_TOTAL="${3:-60}"
 
+# بايثون قد يُسمّى python3 على لينكس وpython على ويندوز
+if command -v python3 >/dev/null 2>&1; then PY=python3
+elif command -v python >/dev/null 2>&1; then PY=python
+else echo "Python غير مثبت. ثبّت Python 3.10+" >&2; exit 1; fi
+
 mkdir -p output assets/ready
 
 echo "▶ 1/5 توليد السكريبت"
-python Scripts/idea_to_script.py "$TOPIC" --scenes "$SCENES" --seconds "$SECONDS_TOTAL" \
+"$PY" Scripts/idea_to_script.py "$TOPIC" --scenes "$SCENES" --seconds "$SECONDS_TOTAL" \
   --out output/script.md
 
 echo "▶ 2/5 توليد الصوت"
@@ -25,7 +30,7 @@ echo "▶ 3/5 تحسين الصوت"
 bash Audio/enhance_audio.sh output/voice_raw.wav output/voice.wav
 
 echo "▶ 4/5 توليد الترجمة"
-python Audio/transcribe.py output/voice.wav --lang ar --model small
+"$PY" Audio/transcribe.py output/voice.wav --lang ar --model small
 
 echo "▶ 5/5 تجميع الفيديو"
 if ! compgen -G "assets/ready/*.jpg" > /dev/null && ! compgen -G "assets/ready/*.png" > /dev/null; then
