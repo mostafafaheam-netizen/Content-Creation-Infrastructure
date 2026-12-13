@@ -3,6 +3,9 @@
 الهدف: تجهيز جهازك مرة واحدة، ثم تشغيل أي فيديو بأمر واحد.
 كل الأدوات مجانية. لا تحتاج بطاقة بنكية.
 
+> **قبل أن تبدأ:** القوالب موجودة بنسختين. نسخة `.sh` للينكس وماك، ونسخة `.ps1` لويندوز.
+> تفاصيل التشغيل على ويندوز في [القسم 8](#8-تشغيل-القوالب-على-ويندوز-بدون-bash).
+
 ---
 
 ## 1) FFmpeg — محرك الفيديو
@@ -35,11 +38,24 @@ sudo apt update && sudo apt install -y ffmpeg
 **macOS:** `brew install python`
 **Linux:** `sudo apt install -y python3 python3-pip python3-venv`
 
-تحقق:
-```bash
-python3 --version
-```
-على ويندوز قد يكون الأمر `python --version`.
+### الفرق بين `python` و`python3`
+
+الاسمان يشيران إلى **نفس البرنامج**. الفرق في نظام التشغيل فقط:
+
+| النظام | الأمر المستخدم عادة | السبب |
+|---|---|---|
+| ويندوز | `python` | المثبّت يضيف `python.exe` إلى PATH |
+| لينكس | `python3` | بعض التوزيعات تحتفظ باسم `python` لنسخة قديمة (Python 2) |
+| ماك | `python3` | النظام يحجز `python` لنسخته الخاصة |
+
+قواعد بسيطة:
+- على ويندوز: استخدم `python` في كل الأوامر. مثال: `python --version`.
+- على لينكس وماك: استخدم `python3`. مثال: `python3 --version`.
+- إذا كتبت `python3` على ويندوز وظهر `python3 is not recognized`، استخدم `python`.
+- إذا فتح ويندوز صفحة متجر Microsoft بدل تشغيل بايثون، فبايثون غير مثبت فعلاً — أعد التثبيت وعلّم `Add python.exe to PATH`.
+
+> **لا تحتاج أن تختار:** ملفات `.ps1` و`.sh` وملفات `.py` في هذا المستودع تكتشف الأمر الصحيح تلقائياً.
+> اكتب في القالب ما يناسب جهازك فقط عند التنفيذ اليدوي.
 
 > على لينكس قد يرفض pip التثبيت بسبب "externally-managed". الحل: أضف `--user` في نهاية أمر pip.
 
@@ -63,14 +79,14 @@ ollama serve
 ```
 
 **نزّل نموذجاً (مرة واحدة):**
-```bash
+```
 ollama pull qwen2.5:3b
 ```
 - `qwen2.5:3b` = حجم 2 جيجابايت تقريباً، سريع، عربي جيد. **ابدأ به.**
 - `llama3.1:8b` = حجم 4.7 جيجابايت تقريباً، أفضل قليلاً، يحتاج جهازاً أقوى.
 
 تحقق:
-```bash
+```
 ollama list
 ```
 
@@ -78,24 +94,25 @@ ollama list
 
 ## 4) Piper — يحوّل النص إلى صوت
 
-```bash
+```
 pip install piper-tts
 ```
 
 نزّل الصوت العربي (مرة واحدة، 61 ميجابايت):
-```bash
-python3 -m piper_tts.download_voices ar_JO-kareem-medium --data-dir models/piper
 ```
+python -m piper_tts.download_voices ar_JO-kareem-medium --data-dir models/piper
+```
+(على لينكس وماك استبدل `python` بـ `python3`.)
 
 تحقق: يجب أن تجد `models/piper/ar_JO-kareem-medium.onnx`.
 
-> `Audio/tts_local.sh` ينزّل النموذج تلقائياً إن لم يكن موجوداً، فلا تقلق.
+> `Audio/tts_local.sh` و`Audio/tts_local.ps1` ينزّلان النموذج تلقائياً إن لم يكن موجوداً، فلا تقلق.
 
 ---
 
 ## 5) faster-whisper — يحوّل الصوت إلى ترجمة
 
-```bash
+```
 pip install faster-whisper
 ```
 
@@ -105,7 +122,7 @@ pip install faster-whisper
 
 ## 6) الإضافات (اختيارية)
 
-```bash
+```
 pip install pillow rembg    # إزالة خلفية الصور
 pip install moviepy         # عناوين متحركة
 pip install auto-editor     # حذف السكتات
@@ -116,16 +133,68 @@ pip install auto-editor     # حذف السكتات
 ## 7) الفحص الأول
 
 من داخل مجلد المستودع:
+
+**ويندوز (PowerShell)**
+```powershell
+.\scripts\check_env.ps1
+```
+
+**لينكس / ماك**
 ```bash
 bash scripts/check_env.sh
 ```
 
-ثم شغّل أول فيديو:
-```bash
-bash Workflows/01_full_video_pipeline.sh "أخطاء تجعل الفيديو يفشل" 6 45
-```
+---
 
-الناتج: `output/final.mp4`
+## 8) تشغيل القوالب على ويندوز بدون bash
+
+لا تحتاج تثبيت bash. كل قالب له نسخة PowerShell تعمل بنفس الأمر في الطرفية.
+
+### افتح PowerShell في مجلد المستودع
+1. افتح مجلد المستودع في **File Explorer**.
+2. اضغط بزر الفأرة الأيمن على مساحة فارغة داخل المجلد.
+3. اختر **Open in Terminal** (أو **Open PowerShell window here**).
+4. نفّذ الأوامر أدناه.
+
+### اسمح بتشغيل السكربتات (مرة واحدة فقط)
+ويندوز يمنع ملفات `.ps1` افتراضياً. نفّذ هذا الأمر مرة واحدة:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+اكتب `Y` ثم `Enter` إذا سألك. هذا يسمح بتشغيل السكربتات المحلية فقط.
+
+### أول فيديو
+```powershell
+.\Workflows\01_full_video_pipeline.ps1 -Topic "أخطاء تجعل الفيديو يفشل" -Scenes 6 -Seconds 45
+```
+الناتج: `output\final.mp4`
+
+### جدول القوالب
+
+| ما تريده | ويندوز (PowerShell) | لينكس / ماك (bash) |
+|---|---|---|
+| فيديو كامل | `.\Workflows\01_full_video_pipeline.ps1 -Topic "فكرتك" -Scenes 6 -Seconds 45` | `bash Workflows/01_full_video_pipeline.sh "فكرتك" 6 45` |
+| فيديو قصير 9:16 | `.\Workflows\02_short_from_images.ps1` | `bash Workflows/02_short_from_images.sh` |
+| صوت وترجمة فقط | `.\Workflows\03_voiceover_only.ps1` | `bash Workflows/03_voiceover_only.sh` |
+| فيديو من صور وصوت | `.\Video_Automation\make_video.ps1 -ImagesDir assets\ready -Audio output\voice.wav -Subs output\voice.srt -Out output\final.mp4` | `bash Video_Automation/make_video.sh ...` |
+| حرق ترجمة على فيديو | `.\Video_Automation\add_subtitles.ps1 -In output\final.mp4 -SrtFile output\voice.srt -Out output\out.mp4` | `bash Video_Automation/add_subtitles.sh ...` |
+| نص إلى كلام | `.\Audio\tts_local.ps1 -InputFile output\voice_script.txt -OutFile output\voice.wav` | `bash Audio/tts_local.sh ...` |
+| تحسين صوت | `.\Audio\enhance_audio.ps1 -In output\voice_raw.wav -OutFile output\voice.wav` | `bash Audio/enhance_audio.sh ...` |
+| فحص البيئة | `.\scripts\check_env.ps1` | `bash scripts/check_env.sh` |
+
+### ملاحظات ويندوز
+- **الإكمال التلقائي:** اكتب `.\W` واضغط `Tab` ليُكمل PowerShell الاسم.
+- **مسار فيه مسافات:** ضع المسار بين علامتي تنصيص: `-ImagesDir "C:\My Videos"`.
+- **مقاس الفيديو:** غيّره بأمرين قبل التشغيل:
+  ```powershell
+  $env:VIDEO_WIDTH="1080"; $env:VIDEO_HEIGHT="1920"
+  ```
+- **جودة الترجمة:** غيّر النموذج بأمر واحد:
+  ```powershell
+  $env:WHISPER_MODEL="small"
+  ```
+- **ملف `.sh` لا يعمل في PowerShell.** استخدم ملف `.ps1` المقابل من الجدول.
+  وإن أردت تشغيل `.sh` كما هو، ثبّت **Git for Windows** ثم افتح **Git Bash** ونفّذ أمر bash المعتاد.
 
 ---
 
@@ -134,8 +203,13 @@ bash Workflows/01_full_video_pipeline.sh "أخطاء تجعل الفيديو ي�
 | الرسالة | المعنى | الحل |
 |---|---|---|
 | `ffmpeg: command not found` | FFmpeg غير مثبت أو غير مضاف إلى PATH | أعد خطوة 1 |
+| `ffmpeg is not recognized` (ويندوز) | نفس السبب أعلاه | أعد خطوة 1 ثم أغلق النافذة وافتحها |
 | `تعذّر الوصول إلى Ollama` | خدمة Ollama متوقفة | افتح تطبيق Ollama أو نفّذ `ollama serve` |
 | `Piper غير مثبت` | حزمة الصوت ناقصة | `pip install piper-tts` |
 | `نموذج الصوت غير موجود` | لم يُنزّل الصوت | السكربت ينزّله تلقائياً عند إعادة المحاولة |
 | `metadata_errors` من faster-whisper | تعارض مكتبة `av` | حدّث: `pip install -U faster-whisper` |
 | حروف الترجمة تظهر مربعات | لا يوجد خط عربي | تأكد أن `assets/fonts/` موجود |
+| `...ps1 cannot be loaded because running scripts is disabled` | سياسة ويندوز تمنع السكربتات | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `python: command not found` | بايثون غير مثبت أو غير مضاف إلى PATH | أعد خطوة 2 |
+| `python3 is not recognized` (ويندوز) | ويندوز يسمّي الأمر `python` | استخدم `python` |
+| `No module named piper_tts` | لم تُثبَّت الحزمة | `pip install piper-tts` |

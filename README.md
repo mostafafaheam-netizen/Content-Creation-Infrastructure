@@ -15,9 +15,9 @@
 | `Audio/` | تحويل النص إلى صوت، تنظيف الصوت، تفريغ الصوت | Piper, Kokoro, faster-whisper |
 | `Visuals/` | توليد الصور، إزالة الخلفية، تعديل الصور | ComfyUI, rembg, ImageMagick |
 | `Video_Automation/` | المونتاج التلقائي، الترجمة، إنتاج الفيديو | FFmpeg, MoviePy |
-| `Workflows/` | قوالب تشغيل جاهزة من البداية للنهاية | سكربتات shell |
+| `Workflows/` | قوالب تشغيل جاهزة من البداية للنهاية | سكربتات bash وPowerShell |
 | `docs/` | الشرح، قائمة الأدوات الكاملة، الأسئلة الشائعة | ملفات Markdown |
-| `scripts/` | أدوات صيانة (فحص البيئة) | Bash |
+| `scripts/` | أدوات صيانة (فحص البيئة) | Bash وPowerShell |
 
 ---
 
@@ -26,6 +26,21 @@
 1. اقرأ **[docs/setup.md](docs/setup.md)** — تثبيت الأدوات على جهازك خطوة بخطوة.
 2. افتح **[docs/TOOLS.md](docs/TOOLS.md)** — قائمة كل الأدوات ورخصها.
 3. اذهب إلى **[Workflows/](Workflows/README.md)** — ونفّذ فيديو كامل بأمر واحد.
+
+### 💻 ويندوز أم لينكس؟
+
+كل قالب موجود بنسختين تعملان بنفس الطريقة:
+
+| نظامك | الملف الذي تنفّذه |
+|---|---|
+| ويندوز | `.ps1` — مثال: ``.\Workflows\01_full_video_pipeline.ps1` -Topic "فكرتك"` |
+| لينكس / ماك | `.sh` — مثال: `bash Workflows/01_full_video_pipeline.sh "فكرتك"` |
+
+لا تحتاج bash على ويندوز. افتح **PowerShell** داخل مجلد المستودع، ونفّذ مرة واحدة:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+ثم نفّذ أي ملف `.ps1`. الشرح الكامل والجدول في [docs/setup.md](docs/setup.md#8-تشغيل-القوالب-على-ويندوز-بدون-bash).
 
 ---
 
