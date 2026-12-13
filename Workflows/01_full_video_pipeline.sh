@@ -30,7 +30,7 @@ echo "▶ 3/5 تحسين الصوت"
 bash Audio/enhance_audio.sh output/voice_raw.wav output/voice.wav
 
 echo "▶ 4/5 توليد الترجمة"
-"$PY" Audio/transcribe.py output/voice.wav --lang ar --model small
+"$PY" Audio/transcribe.py output/voice.wav --lang ar --model "${WHISPER_MODEL:-small}"
 
 echo "▶ 5/5 تجميع الفيديو"
 if ! compgen -G "assets/ready/*.jpg" > /dev/null && ! compgen -G "assets/ready/*.png" > /dev/null; then

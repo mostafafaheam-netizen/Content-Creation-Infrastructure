@@ -13,13 +13,14 @@
 | [ollama/ollama](https://github.com/ollama/ollama) | MIT | تشغيل نماذج لغوية على جهازك بدون إنترنت وبدون دفع. المحرك الأساسي للأفكار والسكريبت. |
 | [danielmiessler/fabric](https://github.com/danielmiessler/fabric) | MIT | مكتبة "أنماط" جاهزة (تلخيص، استخراج أفكار، كتابة سكريبت). أوامر قصيرة بدل برومبت طويل. |
 | [f/awesome-chatgpt-prompts](https://github.com/f/awesome-chatgpt-prompts) | CC0-1.0 | بنك برومبتات مجاني للمراجعة والاقتباس. |
+| [Qwen2.5](https://ollama.com/library/qwen2.5) | Apache-2.0 | نموذج عربي جيد وحجم صغير (`qwen2.5:3b`) — مناسب للأجهزة المتوسطة. |
 | [huggingface/datasets](https://github.com/huggingface/datasets) | Apache-2.0 | تحميل بيانات وأمثلة للبحث والمقارنة. |
 
 ## 2) الصوت: تحويل نص إلى كلام — `Audio/`
 
 | الأداة | الرخصة | لماذا نستخدمها |
 |---|---|---|
-| [rhasspy/piper](https://github.com/rhasspy/piper) | MIT | تعليق صوتي سريع جداً ويعمل بدون إنترنت. يصلح للفيديوهات الطويلة. |
+| [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl) | GPL-3.0 | تعليق صوتي سريع جداً ويعمل بدون إنترنت. الحزمة: `piper-tts`. يصلح للفيديوهات الطويلة. |
 | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) | Apache-2.0 | جودة صوت أعلى وأقرب للطبيعي، حجم صغير. |
 | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0 | خيار خفيف جداً للتجارب السريعة. |
 

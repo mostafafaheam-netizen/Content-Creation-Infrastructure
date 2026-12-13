@@ -23,7 +23,7 @@
 
 ## 🚀 من أين أبدأ؟ (3 خطوات)
 
-1. اقرأ **[docs/quickstart.md](docs/quickstart.md)** — التثبيت خطوة بخطوة.
+1. اقرأ **[docs/setup.md](docs/setup.md)** — تثبيت الأدوات على جهازك خطوة بخطوة.
 2. افتح **[docs/TOOLS.md](docs/TOOLS.md)** — قائمة كل الأدوات ورخصها.
 3. اذهب إلى **[Workflows/](Workflows/README.md)** — ونفّذ فيديو كامل بأمر واحد.
 

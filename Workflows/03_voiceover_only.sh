@@ -16,6 +16,6 @@ else echo "Python غير مثبت. ثبّت Python 3.10+" >&2; exit 1; fi
 mkdir -p output
 bash Audio/tts_local.sh "$SCRIPT" output/voice_raw.wav
 bash Audio/enhance_audio.sh output/voice_raw.wav output/voice.wav
-"$PY" Audio/transcribe.py output/voice.wav --lang "$LANG" --model small
+"$PY" Audio/transcribe.py output/voice.wav --lang "$LANG" --model "${WHISPER_MODEL:-small}"
 
 echo "✅ الصوت: output/voice.wav | الترجمة: output/voice.srt"
