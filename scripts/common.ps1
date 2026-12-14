@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 أدوات مشتركة لملفات PowerShell. لا تنفّذ هذا الملف وحده — تستدعيه القوالب الأخرى.
 #>

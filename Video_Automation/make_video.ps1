@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 فيديو من صور + صوت + ترجمة (FFmpeg فقط) — نسخة ويندوز (PowerShell).
 

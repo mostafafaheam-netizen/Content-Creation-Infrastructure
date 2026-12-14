@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 حرق الترجمة على فيديو موجود — نسخة ويندوز (PowerShell).
 

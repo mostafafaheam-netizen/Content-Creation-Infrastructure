@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 قالب كامل: فكرة → سكريبت → صوت → ترجمة → فيديو — نسخة ويندوز (PowerShell).
 

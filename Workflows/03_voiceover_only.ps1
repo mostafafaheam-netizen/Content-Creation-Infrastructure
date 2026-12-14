@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 مسار الصوت فقط: نص → تعليق صوتي + ترجمة — نسخة ويندوز (PowerShell).
 

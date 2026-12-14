@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 فيديو قصير عمودي (9:16) من صور جاهزة + صوت — نسخة ويندوز (PowerShell).
 
