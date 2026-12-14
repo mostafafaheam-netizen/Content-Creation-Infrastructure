@@ -13,21 +13,41 @@ function Find-PythonCommand {
         @{ Name = "py";     Args = @("-3") }
     )
     foreach ($c in $candidates) {
-        $cmd = Get-Command $c.Name -CommandType Application -ErrorAction SilentlyContinue
-        if ($null -eq $cmd) { continue }
-        $exe = $cmd.Source
-        $a = $c.Args
-        # نتأكد أن البرنامج يعمل فعلاً (نسخة متجر ويندوز تفتح المتجر ولا تنفّذ شيئاً)
-        $old = $ErrorActionPreference
-        $ErrorActionPreference = "Continue"
-        $null = & $exe @a -c "import sys" 2>$null
-        $ok = ($LASTEXITCODE -eq 0)
-        $ErrorActionPreference = $old
-        if (-not $ok) { continue }
-        $text = '"' + $exe + '"'
-        if ($a.Count -gt 0) { $text += " " + ($a -join " ") }
-        return [pscustomobject]@{ Exe = $exe; Args = $a; Text = $text }
+        # كل المسارات، لا الأول فقط: نسخة متجر ويندوز تكون في المقدمة وتفتح المتجر.
+        $cmds = @(Get-Command $c.Name -CommandType Application -All -ErrorAction SilentlyContinue)
+        foreach ($cmd in $cmds) {
+            $exe = $cmd.Source
+            if (-not $exe) { continue }
+            # نتجاهل نسخة متجر ويندوز (WindowsApps) لأنها لا تنفّذ بايثون.
+            if ($exe -like "*\WindowsApps\*") { continue }
+            $a = $c.Args
+            # نتأكد أن البرنامج يعمل فعلاً.
+            $old = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            $null = & $exe @a -c "import sys" 2>&1
+            $ok = ($LASTEXITCODE -eq 0)
+            $ErrorActionPreference = $old
+            if (-not $ok) { continue }
+            $text = '"' + $exe + '"'
+            if ($a.Count -gt 0) { $text += " " + ($a -join " ") }
+            return [pscustomobject]@{ Exe = $exe; Args = $a; Text = $text }
+        }
     }
+    return $null
+}
+
+# سبب فشل استيراد حزمة بايثون (أول سطر من رسالة الخطأ).
+function Get-PythonImportError {
+    param(
+        [Parameter(Mandatory = $true)]$Python,
+        [Parameter(Mandatory = $true)][string]$Module
+    )
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $out = & $Python.Exe @($Python.Args) -c "import $Module" 2>&1 | Out-String
+    $ErrorActionPreference = $old
+    $line = ($out -split "`r?`n" | Where-Object { $_.Trim() -ne "" } | Select-Object -Last 1)
+    if ($line) { return $line.Trim() }
     return $null
 }
 
@@ -39,7 +59,7 @@ function Test-PythonImport {
     )
     $old = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    $null = & $Python.Exe @($Python.Args) -c "import $Module" 2>$null
+    $null = & $Python.Exe @($Python.Args) -c "import $Module" 2>&1
     $ok = ($LASTEXITCODE -eq 0)
     $ErrorActionPreference = $old
     return $ok

@@ -8,8 +8,8 @@
 Set-Location -Path (Join-Path $PSScriptRoot "..")
 . (Join-Path $PSScriptRoot "common.ps1")
 
-function Say-Ok   ($name) { Write-Host "  ✔ $name" -ForegroundColor Green }
-function Say-Miss ($name, $hint) { Write-Host "  ✘ $name  → $hint" -ForegroundColor Red }
+function Say-Ok   ($name) { Write-Host "  [OK] $name" -ForegroundColor Green }
+function Say-Miss ($name, $hint) { Write-Host "  [X]  $name  ->  $hint" -ForegroundColor Red }
 
 function Test-Tool ($name, $hint) {
     if (Get-Command $name -CommandType Application -ErrorAction SilentlyContinue) { Say-Ok $name }
@@ -40,7 +40,12 @@ if ($null -ne $PY) {
         @{ Mod = "PIL";            Pip = "pillow" }
     )
     foreach ($p in $pairs) {
-        if (Test-PythonImport $PY $p.Mod) { Say-Ok $p.Mod } else { Say-Miss $p.Mod ("pip install " + $p.Pip) }
+        if (Test-PythonImport $PY $p.Mod) { Say-Ok $p.Mod }
+        else {
+            Say-Miss $p.Mod ("pip install " + $p.Pip)
+            $why = Get-PythonImportError $PY $p.Mod
+            if ($why) { Write-Host ("       السبب: " + $why) -ForegroundColor DarkYellow }
+        }
     }
 } else {
     Say-Miss "حزم بايثون" "ثبّت Python أولاً"
@@ -60,4 +65,4 @@ if ($piperTree) {
 }
 
 ""
-"انتهى الفحص. ثبّت فقط ما ظهر بعلامة ✘."
+"انتهى الفحص. ثبّت فقط ما ظهر بعلامة [X]."
