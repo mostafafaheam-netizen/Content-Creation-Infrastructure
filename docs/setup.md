@@ -148,28 +148,79 @@ bash scripts/check_env.sh
 
 ## 8) تشغيل القوالب على ويندوز بدون bash
 
-لا تحتاج تثبيت bash. كل قالب له نسخة PowerShell تعمل بنفس الأمر في الطرفية.
+لا تحتاج تثبيت bash. كل قالب له نسخة PowerShell، وبجانبها ملف `.cmd` صغير.
 
-### افتح PowerShell في مجلد المستودع
+عندك طريقتان:
+
+| الطريقة | تحتاج أمر `Set-ExecutionPolicy`؟ | تحتاج كتابة `\`؟ |
+|---|---|---|
+| **نقرة مزدوجة على ملف `.cmd`** (الأسهل) | لا | لا |
+| كتابة اسم ملف `.ps1` في PowerShell | نعم، مرة واحدة | نعم |
+
+### الطريقة الأسهل: ملفات .cmd (نقرة مزدوجة أو الاسم فقط)
+
+كل قالب `.ps1` بجانبه ملف `.cmd` بنفس الاسم. هذا الملف يشغّل القالب بدلاً منك ويضبط الإعدادات المطلوبة.
+
+**أ) بنقرة مزدوجة**
+1. افتح مجلد المستودع في **File Explorer**.
+2. ادخل المجلد المطلوب، مثل `Workflows`.
+3. اضغط نقرتين على الملف، مثل `01_full_video_pipeline.cmd`.
+4. تفتح نافذة سوداء وتعمل المراحل. **لا تغلقها.**
+5. في النهاية ترى `انتهى التشغيل. اضغط أي زر لإغلاق النافذة.` — اضغط أي زر بعد أن تقرأ الرسائل.
+
+**ب) بالاسم فقط، بدون `\` وبدون مسار**
+1. افتح مجلد المستودع في **File Explorer**.
+2. اضغط على شريط العنوان في الأعلى (حيث المسار)، واكتب `cmd` ثم `Enter`.
+3. اكتب اسم الملف فقط:
+   ```
+   01_full_video_pipeline
+   ```
+4. تقبل النافذة أيضاً معاملات إضافية على نفس السطر:
+   ```
+   01_full_video_pipeline -Topic "أخطاء تجعل الفيديو يفشل" -Scenes 6 -Seconds 45
+   ```
+
+> في هذه الطريقة لا تحتاج `Set-ExecutionPolicy`، ولا `.\`، ولا كتابة `.ps1`. ملف `.cmd` يمرّر الأمر إلى PowerShell ويسمح بتشغيل القالب لهذه المرة فقط.
+
+**جدول ملفات .cmd**
+
+| الملف | ماذا يفعل | معاملات اختيارية |
+|---|---|---|
+| `Workflows\01_full_video_pipeline.cmd` | الفيديو الكامل: سكريبت + صوت + ترجمة + فيديو | `-Topic "فكرتك" -Scenes 6 -Seconds 45` |
+| `Workflows\02_short_from_images.cmd` | فيديو قصير 9:16 من `assets\ready` | `-ImagesDir` و`-Audio` |
+| `Workflows\03_voiceover_only.cmd` | صوت وترجمة فقط | `-ScriptFile` و`-Lang` |
+| `Video_Automation\make_video.cmd` | فيديو من صور وصوت وترجمة | `-ImagesDir -Audio -Subs -Out` |
+| `Video_Automation\add_subtitles.cmd` | حرق ترجمة على فيديو موجود | `-In -SrtFile -Out` |
+| `Audio\tts_local.cmd` | نص إلى كلام | `-InputFile -OutFile` (إلزاميان) |
+| `Audio\enhance_audio.cmd` | تحسين الصوت | `-In -OutFile` (إلزاميان) |
+| `scripts\check_env.cmd` | فحص الأدوات المثبتة | لا شيء |
+
+ملاحظات على ملفات `.cmd`:
+- إذا نقرت مرتين بدون معاملات، يعمل القالب بقيمه الافتراضية. مثال: `01` يستخدم موضوعاً تجريبياً.
+- لتشغيل قالب يحتاج ملفات (`tts_local` مثلاً) لا تنقر مرتين فقط. اكتب الأمر مع المعاملات كما في الجدول.
+- النافذة تبقى مفتوحة في نهاية التشغيل عند النقر المزدوج حتى تقرأ الرسائل.
+
+### الطريقة الثانية: كتابة اسم ملف .ps1 في PowerShell
+
 1. افتح مجلد المستودع في **File Explorer**.
 2. اضغط بزر الفأرة الأيمن على مساحة فارغة داخل المجلد.
 3. اختر **Open in Terminal** (أو **Open PowerShell window here**).
 4. نفّذ الأوامر أدناه.
 
-### اسمح بتشغيل السكربتات (مرة واحدة فقط)
+#### اسمح بتشغيل السكربتات (مرة واحدة فقط)
 ويندوز يمنع ملفات `.ps1` افتراضياً. نفّذ هذا الأمر مرة واحدة:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 اكتب `Y` ثم `Enter` إذا سألك. هذا يسمح بتشغيل السكربتات المحلية فقط.
 
-### أول فيديو
+#### أول فيديو
 ```powershell
 .\Workflows\01_full_video_pipeline.ps1 -Topic "أخطاء تجعل الفيديو يفشل" -Scenes 6 -Seconds 45
 ```
 الناتج: `output\final.mp4`
 
-### جدول القوالب
+#### جدول القوالب (نسخة PowerShell)
 
 | ما تريده | ويندوز (PowerShell) | لينكس / ماك (bash) |
 |---|---|---|
@@ -193,8 +244,9 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
   ```powershell
   $env:WHISPER_MODEL="small"
   ```
-- **ملف `.sh` لا يعمل في PowerShell.** استخدم ملف `.ps1` المقابل من الجدول.
+- **ملف `.sh` لا يعمل في PowerShell.** استخدم ملف `.ps1` المقابل من الجدول، أو ملف `.cmd`.
   وإن أردت تشغيل `.sh` كما هو، ثبّت **Git for Windows** ثم افتح **Git Bash** ونفّذ أمر bash المعتاد.
+- **ملف `.cmd` لا يعمل على لينكس أو ماك.** استخدم `.sh` هناك.
 
 ---
 
@@ -209,7 +261,9 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `نموذج الصوت غير موجود` | لم يُنزّل الصوت | السكربت ينزّله تلقائياً عند إعادة المحاولة |
 | `metadata_errors` من faster-whisper | تعارض مكتبة `av` | حدّث: `pip install -U faster-whisper` |
 | حروف الترجمة تظهر مربعات | لا يوجد خط عربي | تأكد أن `assets/fonts/` موجود |
-| `...ps1 cannot be loaded because running scripts is disabled` | سياسة ويندوز تمنع السكربتات | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `...ps1 cannot be loaded because running scripts is disabled` | سياسة ويندوز تمنع السكربتات | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`، أو استخدم ملف `.cmd` بدلاً من `.ps1` |
+| `'powershell' is not recognized` | نادر: PATH ناقص | افتح القالب من PowerShell مباشرة (الطريقة الثانية) |
+| نافذة `.cmd` تُغلق بسرعة | تشغيل بلا معاملات لا يتوقف | شغّل الملف من نافذة `cmd` لتبقى الرسائل |
 | `python: command not found` | بايثون غير مثبت أو غير مضاف إلى PATH | أعد خطوة 2 |
 | `python3 is not recognized` (ويندوز) | ويندوز يسمّي الأمر `python` | استخدم `python` |
 | `No module named piper_tts` | لم تُثبَّت الحزمة | `pip install piper-tts` |

@@ -33,14 +33,16 @@
 
 | نظامك | الملف الذي تنفّذه |
 |---|---|
-| ويندوز | `.ps1` — مثال: ``.\Workflows\01_full_video_pipeline.ps1` -Topic "فكرتك"` |
+| ويندوز (نقرة مزدوجة) | `.cmd` — مثال: `Workflows\01_full_video_pipeline.cmd` |
+| ويندوز (PowerShell) | `.ps1` — مثال: `Workflows\01_full_video_pipeline.ps1 -Topic "فكرتك"` |
 | لينكس / ماك | `.sh` — مثال: `bash Workflows/01_full_video_pipeline.sh "فكرتك"` |
 
-لا تحتاج bash على ويندوز. افتح **PowerShell** داخل مجلد المستودع، ونفّذ مرة واحدة:
+لا تحتاج bash على ويندوز. أسهل طريقة: اضغط نقرتين على ملف `.cmd` بجانب أي قالب — لا تحتاج `Set-ExecutionPolicy`.
+وإن أردت الطرفية، افتح **PowerShell** داخل مجلد المستودع، ونفّذ مرة واحدة:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
-ثم نفّذ أي ملف `.ps1`. الشرح الكامل والجدول في [docs/setup.md](docs/setup.md#8-تشغيل-القوالب-على-ويندوز-بدون-bash).
+الشرح الكامل والجدول في [docs/setup.md](docs/setup.md#8-تشغيل-القوالب-على-ويندوز-بدون-bash).
 
 ---
 
