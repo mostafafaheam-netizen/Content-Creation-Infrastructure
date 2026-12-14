@@ -38,6 +38,7 @@
 | لينكس / ماك | `.sh` — مثال: `bash Workflows/01_full_video_pipeline.sh "فكرتك"` |
 
 لا تحتاج bash على ويندوز. أسهل طريقة: اضغط نقرتين على ملف `.cmd` بجانب أي قالب — لا تحتاج `Set-ExecutionPolicy`.
+كل ملف `.cmd` يفحص الأدوات المثبتة على جهازك أولاً، ويخبرك بالعربية بما يجب تثبيته قبل أن يبدأ العمل.
 وإن أردت الطرفية، افتح **PowerShell** داخل مجلد المستودع، ونفّذ مرة واحدة:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned

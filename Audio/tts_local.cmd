@@ -2,9 +2,22 @@
 chcp 65001 >nul
 rem نص إلى كلام (Piper)
 rem شغّل بنقرة مزدوجة، أو اكتب اسمه في نافذة cmd: tts_local -InputFile output\voice_script.txt -OutFile output\voice_raw.wav
+rem يفحص الأدوات الناقصة أولاً.
+set "RC="
+
+call "%~dp0..\scripts\preflight.cmd" python piper
+if errorlevel 1 goto failed
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tts_local.ps1" %*
-if "%~1"=="" (
-  echo.
-  echo انتهى التشغيل. اضغط أي زر لإغلاق النافذة.
-  pause >nul
-)
+set "RC=OK"
+goto report
+
+:failed
+set "RC=FAILED"
+
+:report
+if not "%~1"=="" exit /b 0
+echo.
+if "%RC%"=="OK" echo انتهى التشغيل.
+if not "%RC%"=="OK" echo لم يبدأ العمل. ثبّت الأدوات الناقصة أعلاه ثم أعد المحاولة.
+echo اضغط أي زر لإغلاق النافذة.
+pause >nul
