@@ -22,6 +22,8 @@ tmp/
 *.jpg
 *.jpeg
 *.webp
+# صور تجريبية جاهزة — تُرفع ليعمل الفيديو الأول مباشرة
+!assets/ready/scene*.jpg
 
 # بايثون
 __pycache__/
