@@ -16,21 +16,24 @@ function Test-Tool ($name, $hint) {
     else { Say-Miss $name $hint }
 }
 
+"[EN] System tools"
 "== أدوات النظام =="
-Test-Tool "ffmpeg"   "ثبّت FFmpeg وأضفه إلى PATH"
-Test-Tool "ffprobe"  "يأتي مع FFmpeg"
-Test-Tool "git"      "ثبّت Git"
-Test-Tool "magick"   "ثبّت ImageMagick (أو convert)"
-Test-Tool "ollama"   "نزّل Ollama من ollama.com"
+Test-Tool "ffmpeg"   "Install FFmpeg and add it to PATH | ثبّت FFmpeg وأضفه إلى PATH"
+Test-Tool "ffprobe"  "It comes with FFmpeg | يأتي مع FFmpeg"
+Test-Tool "git"      "Install Git | ثبّت Git"
+Test-Tool "magick"   "Install ImageMagick | ثبّت ImageMagick"
+Test-Tool "ollama"   "Download Ollama from ollama.com | نزّل Ollama من ollama.com"
 
+"[EN] Python"
 "== بايثون =="
 $PY = Find-PythonCommand
 if ($null -eq $PY) {
-    Say-Miss "python" "ثبّت Python 3.10+ وعلّم Add python.exe to PATH"
+    Say-Miss "python" "Install Python 3.10+ and tick Add python.exe to PATH | ثبّت Python 3.10+ وعلّم Add python.exe to PATH"
 } else {
-    Say-Ok ("python يعمل: " + $PY.Exe + " " + ($PY.Args -join " "))
+    Say-Ok ("python works | python يعمل: " + $PY.Exe + " " + ($PY.Args -join " "))
 }
 
+"[EN] Python packages"
 "== حزم بايثون =="
 if ($null -ne $PY) {
     $pairs = @(
@@ -44,13 +47,14 @@ if ($null -ne $PY) {
         else {
             Say-Miss $p.Mod ("pip install " + $p.Pip)
             $why = Get-PythonImportError $PY $p.Mod
-            if ($why) { Write-Host ("       السبب: " + $why) -ForegroundColor DarkYellow }
+            if ($why) { Write-Host ("       [EN] Reason | السبب: " + $why) -ForegroundColor DarkYellow }
         }
     }
 } else {
-    Say-Miss "حزم بايثون" "ثبّت Python أولاً"
+    Say-Miss "Python packages | حزم بايثون" "Install Python first | ثبّت Python أولاً"
 }
 
+"[EN] Piper"
 "== Piper =="
 $piperTree = $null
 foreach ($n in @("piper-tts", "piper")) {
@@ -59,10 +63,11 @@ foreach ($n in @("piper-tts", "piper")) {
 if ($piperTree) {
     Say-Ok $piperTree
 } elseif ($null -ne $PY) {
-    if (Test-PythonImport $PY "piper_tts") { Say-Ok "piper_tts (حزمة بايثون)" } else { Say-Miss "piper" "pip install piper-tts" }
+    if (Test-PythonImport $PY "piper_tts") { Say-Ok "piper_tts (Python package | حزمة بايثون)" } else { Say-Miss "piper" "pip install piper-tts" }
 } else {
     Say-Miss "piper" "pip install piper-tts"
 }
 
 ""
+"[EN] Check finished. Install only the tools marked [X]."
 "انتهى الفحص. ثبّت فقط ما ظهر بعلامة [X]."

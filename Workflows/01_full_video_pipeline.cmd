@@ -12,10 +12,11 @@ if errorlevel 1 goto failed
 if not "%~1"=="" goto with_args
 
 echo.
+echo [EN] What is the topic of the video?
 echo ما موضوع الفيديو؟
 echo.
 set "TOPIC="
-set /p "TOPIC=اكتب الموضوع ثم اضغط Enter  (أو اضغط Enter فقط للموضوع التجريبي): "
+set /p "TOPIC=[EN] Type the topic, then press Enter. Press Enter alone for the demo topic: "
 echo.
 if not defined TOPIC goto default_topic
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp001_full_video_pipeline.ps1" -Topic "%TOPIC%"
@@ -38,7 +39,10 @@ set "RC=FAILED"
 :report
 if not "%~1"=="" exit /b 0
 echo.
+if "%RC%"=="OK" echo [EN] Finished. Check the output folder.
 if "%RC%"=="OK" echo انتهى التشغيل.
+if not "%RC%"=="OK" echo [EN] Nothing started. Install the missing tools above, then try again.
 if not "%RC%"=="OK" echo لم يبدأ العمل. ثبّت الأدوات الناقصة أعلاه ثم أعد المحاولة.
+echo [EN] Press any key to close this window.
 echo اضغط أي زر لإغلاق النافذة.
 pause >nul

@@ -15,9 +15,9 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location -Path (Join-Path $PSScriptRoot "..")
 
-if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { throw "FFmpeg غير مثبت" }
-if (-not (Test-Path $In -PathType Leaf))      { throw "الفيديو غير موجود: $In" }
-if (-not (Test-Path $SrtFile -PathType Leaf)) { throw "الترجمة غير موجودة: $SrtFile" }
+if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { throw "FFmpeg is not installed. See docs/setup.md section 1. | FFmpeg غير مثبت" }
+if (-not (Test-Path $In -PathType Leaf))      { throw "Video not found: $In | الفيديو غير موجود: $In" }
+if (-not (Test-Path $SrtFile -PathType Leaf)) { throw "Subtitle file not found: $SrtFile | الترجمة غير موجودة: $SrtFile" }
 
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Out) | Out-Null
 New-Item -ItemType Directory -Force -Path "output/tmp" | Out-Null
@@ -32,7 +32,7 @@ if (Test-Path $fontsDir -PathType Container) {
     $fontsEsc = (Resolve-Path $fontsDir).Path -replace '\\', '/' -replace ':', '\:'
     $subFilter = "subtitles=output/tmp/subs.srt:fontsdir='$fontsEsc':force_style='FontName=Noto Naskh Arabic,$style'"
 } else {
-    Write-Warning "مجلد الخطوط غير موجود ($fontsDir) — قد لا تظهر الحروف العربية."
+    Write-Warning "[EN] Fonts folder not found ($fontsDir). Arabic letters may not show. | مجلد الخطوط غير موجود ($fontsDir) — قد لا تظهر الحروف العربية."
     $subFilter = "subtitles=output/tmp/subs.srt:force_style='$style'"
 }
 
@@ -42,6 +42,7 @@ $crf = if ($env:VIDEO_CRF) { $env:VIDEO_CRF } else { "23" }
     -vf $subFilter `
     -c:v libx264 -preset medium -crf $crf `
     -c:a copy -movflags +faststart $Out
-if ($LASTEXITCODE -ne 0) { throw "فشل FFmpeg في حرق الترجمة" }
+if ($LASTEXITCODE -ne 0) { throw "FFmpeg could not burn the subtitles | فشل FFmpeg في حرق الترجمة" }
 
-"✅ تم: $Out"
+"[EN] Done: $Out"
+"     تم: $Out"

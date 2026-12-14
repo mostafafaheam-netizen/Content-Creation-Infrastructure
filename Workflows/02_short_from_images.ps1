@@ -22,4 +22,5 @@ New-Item -ItemType Directory -Force -Path "output" | Out-Null
 & (Join-Path $PSScriptRoot "../Video_Automation/make_video.ps1") `
     -ImagesDir $ImagesDir -Audio $Audio -Subs "" -Out "output/short.mp4"
 
-"✅ الفيديو القصير: output/short.mp4"
+"[EN] Short video: output/short.mp4"
+"     الفيديو القصير: output/short.mp4"

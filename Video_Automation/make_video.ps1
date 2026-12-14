@@ -24,14 +24,14 @@ $H   = if ($env:VIDEO_HEIGHT)  { $env:VIDEO_HEIGHT }  else { "1080" }
 $FPS = if ($env:VIDEO_FPS)     { $env:VIDEO_FPS }     else { "30" }
 $CRF = if ($env:VIDEO_CRF)     { $env:VIDEO_CRF }     else { "23" }
 
-if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue))  { throw "FFmpeg غير مثبت. أعد خطوة FFmpeg في docs/setup.md" }
-if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) { throw "ffprobe غير مثبت (يأتي مع FFmpeg)" }
-if (-not (Test-Path $ImagesDir -PathType Container))          { throw "مجلد الصور غير موجود: $ImagesDir" }
-if (-not (Test-Path $Audio -PathType Leaf))                   { throw "ملف الصوت غير موجود: $Audio" }
+if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue))  { throw "FFmpeg is not installed. See docs/setup.md section 1. | FFmpeg غير مثبت" }
+if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) { throw "ffprobe is not installed. It comes with FFmpeg. | ffprobe غير مثبت (يأتي مع FFmpeg)" }
+if (-not (Test-Path $ImagesDir -PathType Container))          { throw "Images folder not found: $ImagesDir | مجلد الصور غير موجود: $ImagesDir" }
+if (-not (Test-Path $Audio -PathType Leaf))                   { throw "Audio file not found: $Audio | ملف الصوت غير موجود: $Audio" }
 
 # 1) مدة الصوت بالثواني
 $durationText = & ffprobe -v error -show_entries format=duration -of "default=noprint_wrappers=1:nokey=1" $Audio
-if ($LASTEXITCODE -ne 0) { throw "تعذّر قراءة مدة الصوت: $Audio" }
+if ($LASTEXITCODE -ne 0) { throw "Cannot read the audio length: $Audio | تعذّر قراءة مدة الصوت: $Audio" }
 $duration = [double]::Parse(($durationText | Out-String).Trim(), [Globalization.CultureInfo]::InvariantCulture)
 $inv = [Globalization.CultureInfo]::InvariantCulture
 
@@ -40,10 +40,11 @@ $files = @(Get-ChildItem -Path $ImagesDir -File |
     Where-Object { $_.Extension -match '^\.(jpg|jpeg|png)$' } |
     Sort-Object Name)
 $count = $files.Count
-if ($count -eq 0) { throw "لا توجد صور في $ImagesDir" }
+if ($count -eq 0) { throw "No images in $ImagesDir | لا توجد صور في $ImagesDir" }
 
 $per = [string]::Format($inv, "{0:F3}", $duration / $count)
-"الصور: $count | الصوت: $duration s | مدة الصورة: $per s"
+"[EN] Images: $count | audio: $duration s | each image: $per s"
+"     الصور: $count | الصوت: $duration s | مدة الصورة: $per s"
 
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Out) | Out-Null
 New-Item -ItemType Directory -Force -Path "output/tmp" | Out-Null
@@ -67,7 +68,7 @@ $base = "output/tmp/base.mp4"
 & ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i $listPath `
     -vf "scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},format=yuv420p" `
     -c:v libx264 -preset medium -crf $CRF $base
-if ($LASTEXITCODE -ne 0) { throw "فشل FFmpeg في بناء الفيديو الأساسي" }
+if ($LASTEXITCODE -ne 0) { throw "FFmpeg could not build the base video | فشل FFmpeg في بناء الفيديو الأساسي" }
 
 # 4) دمج الصوت + حرق الترجمة
 $hasSubs = ($Subs -ne "") -and (Test-Path $Subs -PathType Leaf)
@@ -84,7 +85,7 @@ if ($hasSubs) {
         $style = "FontName=Noto Naskh Arabic,FontSize=22,Outline=2,MarginV=40"
         $subFilter = "subtitles=output/tmp/subs.srt:fontsdir='$fontsEsc':force_style='$style'"
     } else {
-        Write-Warning "مجلد الخطوط غير موجود ($fontsDir) — قد لا تظهر الحروف العربية."
+        Write-Warning "[EN] Fonts folder not found ($fontsDir). Arabic letters may not show. | مجلد الخطوط غير موجود ($fontsDir) — قد لا تظهر الحروف العربية."
         $subFilter = "subtitles=output/tmp/subs.srt:force_style='FontSize=22,Outline=2,MarginV=40'"
     }
 
@@ -96,7 +97,8 @@ if ($hasSubs) {
     & ffmpeg -hide_banner -loglevel error -y -i $base -i $Audio `
         -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart $Out
 }
-if ($LASTEXITCODE -ne 0) { throw "فشل FFmpeg في تجميع الفيديو النهائي" }
+if ($LASTEXITCODE -ne 0) { throw "FFmpeg could not build the final video | فشل FFmpeg في تجميع الفيديو النهائي" }
 
 Remove-Item $base, $listPath -Force -ErrorAction SilentlyContinue
-"✅ الفيديو جاهز: $Out"
+"[EN] Video ready: $Out"
+"     الفيديو جاهز: $Out"

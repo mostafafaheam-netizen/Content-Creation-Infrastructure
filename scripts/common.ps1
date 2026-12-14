@@ -72,5 +72,5 @@ function Invoke-Python {
         [Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments
     )
     & $Python.Exe @($Python.Args) @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "فشل تنفيذ سكربت بايثون" }
+    if ($LASTEXITCODE -ne 0) { throw "The Python script failed | فشل تنفيذ سكربت بايثون" }
 }

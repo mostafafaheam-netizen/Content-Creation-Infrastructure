@@ -16,7 +16,7 @@ Set-Location -Path (Join-Path $PSScriptRoot "..")
 . (Join-Path $PSScriptRoot "../scripts/common.ps1")
 
 $PY = Find-PythonCommand
-if ($null -eq $PY) { throw "Python غير مثبت. ثبّت Python 3.10+ وأضفه إلى PATH." }
+if ($null -eq $PY) { throw "Python is not installed. Install Python 3.10+ and add it to PATH. | Python غير مثبت. ثبّت Python 3.10+ وأضفه إلى PATH." }
 
 New-Item -ItemType Directory -Force -Path "output" | Out-Null
 
@@ -26,4 +26,5 @@ New-Item -ItemType Directory -Force -Path "output" | Out-Null
 $model = if ($env:WHISPER_MODEL) { $env:WHISPER_MODEL } else { "small" }
 Invoke-Python $PY "Audio/transcribe.py" "output/voice.wav" --lang $Lang --model $model
 
-"✅ الصوت: output/voice.wav | الترجمة: output/voice.srt"
+"[EN] Voice: output/voice.wav | Subtitles: output/voice.srt"
+"     الصوت: output/voice.wav | الترجمة: output/voice.srt"
